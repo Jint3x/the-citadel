@@ -44,7 +44,7 @@ A rule without a known reason can never be removed safely, so each has one here.
 
 ## [R18] The user decides on tools
 - Rule: R18, 29 December 2026, asked for by Jint3x.
-- Why it exists: The first pipeline design arrived with about 15 tools at once, and the user stopped it. Each tool was then discussed and decided on its own. This file is what every new agent learns the decisions from, so it has to stay true. Version numbers were left out because they would be outdated after the first update.
+- Why it exists: The first pipeline design arrived with about 15 tools at once, and the user stopped it. Each tool was then discussed and decided on its own. This file is what every new agent learns the decisions from, so it has to stay true. Version numbers were left out because they would be outdated after the first update. The libraries of the Citadel itself are different: the user left their choice to the agents, as long as they follow R20.
 - When it can go: when the user hands these decisions over.
 
 ## [R19] Build what was asked, on what was decided
