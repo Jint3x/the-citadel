@@ -35,7 +35,7 @@ Nobody approves anything, and there are no GitHub issues. A mistake on `main` is
 
 What you do for steps 5 to 7:
 
-- Push. The gate runs its checks and then refuses, because the commit has no verdict yet. It prints a prompt for the checker. Start a fresh agent with exactly that prompt, in Claude Code the agent type `checker`, and push again when it has finished. Add nothing to the prompt, because the checker must not know your view.
+- Push. The gate runs its checks and then refuses, because the commit has no verdict yet. It prints a prompt for the checker. Start a fresh agent with exactly that prompt, in Claude Code the agent type `checker`, and push again when it has finished. Add nothing to the prompt, because the checker must not know your view. Never use a general agent for it. If your session doesn't know the type `checker`, because it started before the clone existed, let a new session do the push.
 - Open a pull request, and turn on auto-merge with the squash method. Its title becomes the title of the commit on `main`, and the messages of your commits become the text below. If the branch has only one commit, that commit's own title is used.
 - When a check, the checker or a job rejects the change, fix the cause and push again. The findings of the security review are annotations on its job. If you are sure that a finding is wrong, ask the user. Don't repeat a review until it happens to pass.
 
@@ -88,7 +88,7 @@ All Python tools are in the `dev` dependency group. Production installs with `uv
 - Git refuses the push unless the gate ends successfully, so a crash, a timeout or an unclear verdict stops the push as well.
 - Only branches can be pushed. Nothing checks tags yet.
 
-**The checker** follows `tools/checker.md`. The gate lays out the commit for it in a directory of its own: every commit of the change, the repository as it would be, and the rules on `main`. `.claude/agents/checker.md` pins its model and leaves it no shell. It looks for secrets as well, because the scanner only knows patterns. A verdict counts for exactly one commit. After three rejections of a branch the gate stays closed until the user has decided.
+**The checker** follows `tools/checker.md`. The gate lays out the commit for it in a directory of its own: every commit of the change, the repository as it would be, and the rules on `main`. `.claude/agents/checker.md` pins its model and leaves it no shell, so it only reads. With a shell it ran the tests again with bugs of its own, and one round took up to 27 minutes; reading alone took 2. What shows only when something runs is left to the tests. It looks for secrets as well, because the scanner only knows patterns. A verdict counts for exactly one commit. After three rejections of a branch the gate stays closed until the user has decided.
 
 **To change later: the place of the checker.** It works in the builder's container because the user wants every change judged before it is public. There, a program can't start a Claude of its own, because cloud containers keep model credentials away from commands. So the builder starts the checker. The gate notices a missing, unclear or outdated verdict, but it can't tell who wrote it, and an agent with a shell can skip a Git hook altogether. A checker that runs outside the container, for example as a required job on GitHub, closes that gap.
 
