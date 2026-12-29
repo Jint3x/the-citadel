@@ -36,6 +36,7 @@ flowchart LR
 | Decided | One main MCP server holds all tools for all kinds of agents. It is a modular monolith: one program, divided into modules with enforced boundaries, and not a group of services. |
 | Decided | All our programs run on one machine. Every deterministic check runs there, and so does everything that holds the keys to the database and to the whole bucket. An agent gets neither. |
 | Decided | Cloudflare is the platform. |
+| Decided | Nothing important is built again that an established library already solves, unless the library would limit us too much. For security the Citadel uses the industry standard (R20). |
 | Decided | Every element can be replaced without the others, starts with a free or very cheap option, and can grow from there. |
 | Decided | Every design says which work agents do and which work deterministic code does. Every agent has its own evaluations. |
 | Decided | No private network such as Tailscale for now. |

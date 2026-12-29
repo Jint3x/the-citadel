@@ -8,6 +8,15 @@ Run `sh tools/setup.sh` first in every clone. It replaces uv by the pinned versi
 
 The repository holds only a placeholder so far (`src/citadel/placeholder` and its tests), so that every check has something to run on. The first real feature replaces it, and its test agent deletes the end-to-end tests of the placeholder.
 
+## Use what is proven, never write our own
+
+**[R20]** If a major company or an established project already offers a solution as a library that is simple to use, we use it. We don't write our own version of anything important that others have solved, tested and seen attacked for years. Battle-tested code spares us bugs, and most of the checking for them.
+
+- This holds for every part of the Citadel. It is strictest for security: identity, tokens, keys, encryption, hashes, signatures, sessions and permissions. There, take the industry standard, such as JSON Web Tokens or TLS, and a well-known, maintained library for it.
+- Before you write a part that isn't specific to the Citadel, look for the standard and the library, and name in the commit message what you use. Every library follows R14.
+- Write our own only if the library would limit us too much, or if the functionality is small or very custom. Say in the commit message which library you looked at and why it doesn't fit.
+- That exception never covers cryptography. Encryption, hashes, signatures and token formats always come from a proven library. If you believe that none fits, stop and ask the user.
+
 ## How a change reaches main
 
 | Step | Who | What happens |

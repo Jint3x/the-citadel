@@ -51,3 +51,8 @@ A rule without a known reason can never be removed safely, so each has one here.
 - Rule: R19, 29 December 2026, suggested by the project that this repository belongs to.
 - Why it exists: An agent once read a remark about the design as an order to build it, and wrote a whole server that the user hadn't asked for. Agents also tend to settle open questions in passing, and then code stands on a choice that nobody made. The user wants to take one step at a time and decide on each. An agent that knows only its clone can't see those conversations, so the repository itself has to say what is decided.
 - When it can go: when the architecture is built and its decisions show in the code.
+
+## [R20] Use what is proven
+- Rule: R20, 29 December 2026, asked for by Jint3x.
+- Why it exists: While the identity of the agents was being planned, the user saw that each part could either use an established standard or be invented anew, and asked for this rule to be very clear. Security code that someone writes themselves usually looks right and passes its own tests, and fails only when it is attacked. The user then widened the rule to everything important: a library that a major company or a known project maintains has been tested by many others, so there is less to check for bugs here. Agents write their own versions quickly and with confidence, and each one would have to be maintained. The exception came right after: a library that fits badly costs more than a small function of our own. It leaves out cryptography, where a mistake stays invisible until someone uses it.
+- When it can go: never for security. For other parts, when the user decides so.
