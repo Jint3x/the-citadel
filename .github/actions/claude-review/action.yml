@@ -1,0 +1,43 @@
+name: Claude review
+description: Starts a fresh Claude on a checked-out pull request and fails when it reports a finding or gives no report.
+
+inputs:
+  prompt:
+    description: What Claude is told
+    required: true
+  arguments:
+    description: Further arguments for Claude Code
+    default: ""
+  token:
+    description: The token of the Claude subscription
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - id: review
+      uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+      with:
+        claude_code_oauth_token: ${{ inputs.token }}
+        github_token: ${{ github.token }}
+        prompt: ${{ inputs.prompt }}
+        claude_args: >-
+          --model claude-opus-5-6
+          ${{ inputs.arguments }}
+          --json-schema '{"type":"object","properties":{"findings":{"type":"array","items":{"type":"object","properties":{"file":{"type":"string"},"line":{"type":"integer"},"description":{"type":"string"},"recommendation":{"type":"string"}},"required":["file","line","description","recommendation"],"additionalProperties":false}}},"required":["findings"],"additionalProperties":false}'
+    # A review that ends without a report fails here as well, because jq finds no list.
+    - shell: bash
+      env:
+        REPORT: ${{ steps.review.outputs.structured_output }}
+      run: |
+        jq --exit-status '.findings | type == "array"' <<<"$REPORT" >/dev/null || {
+          echo "::error::The review gave no report."
+          exit 1
+        }
+        jq --raw-output '
+          def line: gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A");
+          def property: line | gsub(":"; "%3A") | gsub(","; "%2C");
+          .findings[] | "::error file=\(.file | property),line=\(.line)::"
+            + ("\(.description) Fix: \(.recommendation)" | line)
+        ' <<<"$REPORT"
+        jq --exit-status '.findings == []' <<<"$REPORT" >/dev/null

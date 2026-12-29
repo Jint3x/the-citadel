@@ -1,0 +1,91 @@
+# Runs on every pull request into main. All three jobs are required by the merge rule in
+# .github/rulesets/main.json, which knows them by their names.
+name: Pull request
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  end-to-end:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --locked pytest -n auto tests/end_to_end
+
+  checker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      # Failing, not skipping: GitHub counts a skipped required job as passed.
+      - name: Refuse pull requests from forks
+        if: github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo "::error::Claude doesn't review pull requests from forks, so they can't be merged."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Its instructions and the rules come from main, so that a change to them can't approve itself.
+      - name: Collect what the checker reads
+        env:
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          mkdir "$RUNNER_TEMP/material"
+          cd "$RUNNER_TEMP/material"
+          git() { command git -C "$GITHUB_WORKSPACE" "$@"; }
+          # The first pull request brings them along; remove its exception afterwards.
+          git show origin/main:.github/checker.md >instructions.md || cp "$GITHUB_WORKSPACE/.github/checker.md" instructions.md
+          git show origin/main:AGENTS.md >rules.md || cp "$GITHUB_WORKSPACE/AGENTS.md" rules.md
+          echo "Title of the pull request: $TITLE" >commits.txt
+          git log --format=fuller --stat "origin/main..$HEAD" >>commits.txt
+          git diff "origin/main...$HEAD" >change.diff
+      - uses: ./.github/actions/claude-review
+        with:
+          token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: Read ${{ runner.temp }}/material/instructions.md and do what it says.
+          # No shell, so it can look at everything and change nothing.
+          arguments: --tools Read,Grep,Glob --add-dir ${{ runner.temp }}/material
+
+  security-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Refuse pull requests from forks
+        if: github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo "::error::Claude doesn't review pull requests from forks, so they can't be merged."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # /security-review compares with origin/HEAD, which the checkout doesn't set.
+      - run: git remote set-head origin "$GITHUB_BASE_REF"
+      - uses: ./.github/actions/claude-review
+        with:
+          token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: /security-review

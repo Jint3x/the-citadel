@@ -1,0 +1,11 @@
+#!/bin/sh
+# Runs the push gate. Any failure, crash or timeout refuses the push.
+set -eu
+sh tools/setup.sh
+# The gate comes from main, so that a change to the gate can't approve itself.
+git fetch --quiet origin main
+gate=$(mktemp -d)
+trap 'rm -rf "$gate"' EXIT
+git archive --output "$gate/tools.tar" origin/main tools
+tar -x -f "$gate/tools.tar" -C "$gate"
+uv run --locked python "$gate/tools/push_gate.py"
