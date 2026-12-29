@@ -23,6 +23,7 @@ Reject the change if any of these holds:
 10. The change or one of its commits contains a file whose content you can't judge, for example a binary file that a later commit removes again.
 11. It builds on a point that `ARCHITECTURE.md` marks as proposed or open, contradicts a decided one, or changes the status of one, without a commit message that says what the user decided.
 12. The secret scan is told to ignore something without a commit message that says the user approved it.
+13. It contains its own version of something important for which a well-known library or an established standard exists, and the commit message doesn't convince you that the library would limit us too much, or that the functionality is small or very custom. For encryption, hashes, signatures and token formats no such reason counts, only the user's agreement. Name the existing solution in your finding.
 
 Look twice as hard at changes to the pipeline (`.github`, `.githooks`, `tools`, `AGENTS.md`, `ARCHITECTURE.md`, `rules`, the tool settings), to authentication and to dependencies, because a mistake there disables protection for everything that follows.
 
