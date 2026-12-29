@@ -25,6 +25,7 @@ Reject the change if any of these holds:
 12. It builds on a point that `ARCHITECTURE.md` marks as proposed or open, contradicts a decided one, or changes the status of one, without a commit message that says what the user decided.
 13. The secret scan is told to ignore something without a commit message that says the user approved it.
 14. It contains its own version of something important for which a well-known library or an established standard exists, and the commit message doesn't convince you that the library would limit us too much, or that the functionality is small or very custom. For encryption, hashes, signatures and token formats no such reason counts, only the user's agreement. Name the existing solution in your finding.
+15. Someone who works in a folder has to know something about it that neither the root `AGENTS.md` nor one in that folder says: something unusual, a connection to another part, or the reason why it is so. Or the change makes such a file untrue.
 
 Look twice as hard at changes to the pipeline (`.github`, `.githooks`, `tools`, `AGENTS.md`, `ARCHITECTURE.md`, `rules`, the tool settings), to authentication and to dependencies, because a mistake there disables protection for everything that follows.
 
