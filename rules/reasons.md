@@ -39,7 +39,7 @@ A rule without a known reason can never be removed safely, so each has one here.
 
 ## [R17] No runtime imports
 - Rule: R17, 29 December 2026, asked for by Jint3x.
-- Why it exists: The Citadel is one program made of modules, and only the authentication module may touch keys and grants. Import Linter enforces such boundaries by reading the import statements. In a trial it missed a module that was loaded through importlib. The checker therefore rejects such imports.
+- Why it exists: The Citadel is one program made of modules, and only the authentication module may touch keys and grants. Import Linter enforces such boundaries by reading the import statements. In a trial it missed a module that was loaded through importlib. The checker therefore rejects such imports. Alembic, the established tool for changing the tables of a PostgreSQL database, can't work without loading its files that way, so the user allowed this one exception. A file that imports nothing of ours can't cross a boundary.
 - When it can go: when the boundary check sees runtime imports as well.
 
 ## [R18] The user decides on tools

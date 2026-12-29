@@ -18,7 +18,7 @@ Reject the change if any of these holds:
 5. Behaviour of the program that the task describes, or a way in which it can go wrong as seen from outside, has no end-to-end test. Name what is missing.
 6. An existing end-to-end test is changed, deleted or skipped without a commit message that gives a reason, or the reason doesn't convince you.
 7. A finding is silenced (`noqa`, a type-check ignore, a skipped or expected-to-fail test, an ignored import, a loosened setting) without a justification beside it that convinces you.
-8. Code imports a module at runtime, for example through importlib, because the module boundary check can't see that.
+8. Code imports a module at runtime, for example through importlib, because the module boundary check can't see that. Only Alembic may load its own files, which are its `env.py` and the migrations, and only if they import nothing from `citadel`.
 9. A dependency, tool or GitHub Action isn't pinned exactly (Actions by full commit SHA), or a setting goes around the three-day wait.
 10. A secret, email address, personal detail, claude.ai link or live endpoint appears in the change or in a commit message. `noreply` addresses are fine.
 11. The change or one of its commits contains a file whose content you can't judge, for example a binary file that a later commit removes again.

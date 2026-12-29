@@ -57,7 +57,7 @@ What you do for steps 5 to 7:
 - **[R14]** Everything is pinned exactly: packages, tools, GitHub Actions (by full commit SHA) and container images. A version must be at least three days old, security updates included, and nothing is updated on its own. Don't use `exclude-newer-package`.
 - **[R15]** Never go around the push gate: no `--no-verify`, no commits through GitHub's API, no changed hook path, no verdict that the checker didn't write. When the secret scan finds something, stop and ask the user before anything is pushed. After three rejections of a branch by the checker, stop as well and ask the user.
 - **[R16]** This repository is public, and so is its history. No secrets, email addresses, personal details, claude.ai links, live endpoints or real grants, neither in files nor in commit messages, pull requests or test data. Leave out the session link that Claude Code adds to commits and pull requests by itself. Commit with a `noreply` address.
-- **[R17]** Respect the module boundaries, and don't import modules at runtime, for example through `importlib`.
+- **[R17]** Respect the module boundaries, and don't import modules at runtime, for example through `importlib`. The one exception is Alembic, which loads the files that change the database's tables by itself. Those files import nothing from `citadel`.
 - **[R18]** The user decides on a new tool, a new check or a looser setting. When one changes, change its description here in the same pull request. Versions don't belong in this file; they are in `uv.lock`, `pyproject.toml` and the workflow.
 - **[R19]** Build only what the user has asked for, and respect the status of each point in [ARCHITECTURE.md](ARCHITECTURE.md): follow what is decided, and ask the user before you build on what is proposed or open.
 
@@ -95,7 +95,7 @@ All Python tools are in the `dev` dependency group. Production installs with `uv
 
 `.github/workflows/pull-request.yml` has two jobs, and `.github/rulesets/main.json` is a copy of the rule on `main` that requires them. The rule itself is set in the repository settings; change both together.
 
-- `end-to-end` runs all end-to-end tests in parallel and should take less than four minutes. Above that, split it over two machines, later four. Each test process gets its own server and its own empty database, tests never wait for a fixed time, and they reach nothing but our own test server. Outside services such as Hugging Face are faked. It runs on GitHub because the containers would need too much setup.
+- `end-to-end` runs all end-to-end tests in parallel and should take less than four minutes. Above that, split it over two machines, later four. Each test process gets its own server and its own empty database, tests never wait for a fixed time, and they reach nothing but our own test server and its database. Outside services such as Hugging Face are faked. It runs on GitHub because the containers would need too much setup.
 - `security-review` runs Claude Code's own `/security-review` with an unchanged prompt. It blocks the merge on every finding, and also when Claude crashes, isn't signed in or gives no report. Its token for GitHub can only read, and its token for Claude is the repository secret `CLAUDE_CODE_OAUTH_TOKEN`.
 - Pull requests from forks fail without starting Claude, so that strangers can't use the subscription.
 - A new push cancels the run of the old one.
