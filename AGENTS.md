@@ -70,7 +70,7 @@ All Python tools are in the `dev` dependency group. Production installs with `uv
 | uv | packages and Python itself | `required-version` pins uv too, because another version could resolve differently. `exclude-newer = "3 days"` refuses any package younger than that, because most malicious releases are discovered within days. Always `--locked`, so that nothing changes silently. `.python-version` names the exact Python, patch release included. |
 | Ruff | linter and formatter | Its default rules. Add a rule only after a real mistake that it would have caught, because every other rule costs time and teaches agents to silence it. |
 | Pyrefly | types | `preset = "strict"` in `pyrefly.toml`. Without a configuration it uses a weak preset that misses obvious errors. |
-| Import Linter | module boundaries | Contracts in `pyproject.toml`: layers for now. When the authentication module exists, a `protected` contract lets only that module touch keys and grants. It can't see runtime imports, hence R17. |
+| Import Linter | module boundaries | Contracts in `pyproject.toml`: layers for now. When the `identity` module exists, a `protected` contract lets only that module touch keys and permissions. It can't see runtime imports, hence R17. |
 | pytest | tests | `strict = true`, so that a mistyped marker or setting is an error and doesn't pass unnoticed. |
 | pytest-timeout | time limit | Every test has a limit, because a hanging test would block the pipeline. |
 | pytest-xdist | parallel tests | One process per CPU. |
