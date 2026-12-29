@@ -1,4 +1,4 @@
-"""Component tests of the push gate: real Git pushes into a local remote.
+"""Integration tests of the push gate: real Git pushes into a local remote.
 
 Only the checker is replaced. The tests write its verdicts themselves.
 """
@@ -14,6 +14,7 @@ import pytest
 
 REPOSITORY = Path(__file__).parents[2]
 BRANCH = "feature"
+PASSING_TEST = '"""Fine."""\n\n\ndef test_fine() -> None:\n    assert True\n'
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,10 +115,13 @@ def clone(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Clone:
         check=True,
     ).stdout
     for name in filter(None, tracked.split("\0")):
-        # Without this file, or the gate under test would run this test again, forever.
-        if (REPOSITORY / name).exists() and name != "tests/component/test_push_gate.py":
+        # One passing test stands in for all others. The gate under test would run them
+        # again in every clone, and this file would even do so forever.
+        if (REPOSITORY / name).exists() and not name.startswith("tests/"):
             (made.tree / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPOSITORY / name, made.tree / name)
+    (made.tree / "tests/integration").mkdir(parents=True)
+    (made.tree / "tests/integration/test_fine.py").write_text(PASSING_TEST)
     made.git("init", "--quiet", "--initial-branch", "main")
     made.git("remote", "add", "origin", str(made.remote))
     made.git("add", "--all")
@@ -365,14 +369,14 @@ def test_a_failing_fixed_check_stops_the_push(clone: Clone) -> None:
     assert not clone.review.exists()
 
 
-def test_a_failing_component_test_stops_the_push(clone: Clone) -> None:
+def test_a_failing_integration_test_stops_the_push(clone: Clone) -> None:
     clone.commit(
-        "tests/component/test_bad.py",
+        "tests/integration/test_bad.py",
         '"""Bad."""\n\n\ndef test_bad() -> None:\n    assert len("a") == 2\n',
     )
     pushed, message = clone.push()
     assert not pushed
-    assert "component tests failed" in message
+    assert "integration tests failed" in message
     assert not clone.review.exists()
 
 
@@ -381,7 +385,7 @@ def test_a_hanging_check_stops_the_push_and_leaves_nothing_running(
 ) -> None:
     clone.change_gate_on_main("TIMEOUT = 180", "TIMEOUT = 5")
     clone.commit(
-        "tests/component/test_slow.py",
+        "tests/integration/test_slow.py",
         '"""Slow."""\n\nimport subprocess\nimport tempfile\nfrom pathlib import Path\n\n\n'
         "def test_slow() -> None:\n"
         '    with subprocess.Popen(["sleep", "50"]) as process:\n'

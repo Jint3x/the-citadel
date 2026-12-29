@@ -106,7 +106,7 @@ This is what the first step has to do. The user has agreed to every point.
 | A module of the server | A package of its own, `src/citadel/<module>/` |
 | Which module may import which | The Import Linter contracts in `pyproject.toml`. A new module gets its place there in the pull request that adds it. |
 | End-to-end tests | `tests/end_to_end`. They use the installed program from outside, as a user does, and import nothing from `citadel`. |
-| Component tests, for what end-to-end tests can't cause: crashes, a write that fails half-way, time, old data | `tests/component` |
+| Integration tests | `tests/integration`. They import our modules and run several of them together with the real test database, without starting the whole server as a program. |
 | The pipeline | `.githooks`, `tools`, `prek.toml` and `.github` |
 | Rules and their reasons | `AGENTS.md` and `rules/reasons.md` |
 | Structure and decisions | This file |
