@@ -250,7 +250,7 @@ def check_push(commit: str, remote_ref: str) -> None:
         with checked_out(commit) as tree:
             run_check("fixed checks", tree, "prek", "run", "--all-files")
             run_check(
-                "component tests", tree, "pytest", "-n", "auto", "tests/component"
+                "integration tests", tree, "pytest", "-n", "auto", "tests/integration"
             )
             scan_for_secrets(commit, tree)
         prepare_review(commit, branch)

@@ -27,6 +27,8 @@ jobs:
           enable-cache: true
       - run: uv sync --locked
       - run: uv run --locked pytest -n auto tests/end_to_end
+      # Again after the push gate, because an agent can skip a Git hook.
+      - run: uv run --locked pytest -n auto tests/integration
 
   security-review:
     runs-on: ubuntu-24.04
