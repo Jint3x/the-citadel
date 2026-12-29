@@ -51,11 +51,13 @@ What you do for steps 5 to 7:
 ## Rules
 
 - **[R10]** One feature is one branch, one pull request and one commit on `main`. `main` changes in no other way.
-- **[R11]** The commit message says what the task was and gives the reasons that the checker needs. The test agent sees the task and not the code, and beyond the five kinds of tests nobody tells it what to test. If an interface is settled only while the code is being written, the test agent adds the integration tests for it afterwards. It then learns the interface, but still not the code. The builder doesn't change any test of the test agent and writes no end-to-end tests; if a test contradicts the task, say so and hand it back to the test agent. If the checker finds that a test is missing, pass its finding to the test agent word for word. That is the only other hint a test agent gets.
+- **[R11]** The commit message says what the task was and gives the reasons that the checker needs. The test agent sees the task and not the code, and beyond the five kinds of tests nobody tells it what to test. If an interface is settled only while the code is being written, the test agent adds the integration tests for it afterwards. It then learns the interface, but still not the code. The builder doesn't change any test of the test agent and writes no end-to-end tests; if a test contradicts the task, say so and hand it back to the test agent. If the checker finds that a test is missing or superfluous, pass its finding to the test agent word for word. That is the only other hint a test agent gets.
 - **[R12]** End-to-end and integration tests are the proof that something works.
   - A feature, which is one commit on `main`, adds at most five end-to-end tests: one of each kind in [The five kinds of tests](#the-five-kinds-of-tests). Every case of a parametrized test counts as one, and so does every different case that a test goes through in a loop.
   - Everything else is an integration test. It runs several of our real modules together with the real test database, without starting the whole server as a program.
-  - Together they are strict and cover everything the task describes: every function, and everything that can go wrong with it.
+  - Together they are strict. They cover every function that the task describes and every kind of mistake that is possible with it, but not every variation of an input.
+  - Each integration test catches a mistake that no other test catches. Cases that the program handles in the same way for the same reason get one or two representatives.
+  - The guideline is about 20 integration tests per feature, counted like the end-to-end tests. Whoever adds clearly more gives the reason in the commit message.
   - Unit tests are not used for now.
   - Whoever changes, deletes or skips an existing test gives the reason in the commit message, and the checker judges it.
 - **[R13]** Every silenced finding (`noqa`, a type-check ignore, a skipped test, an ignored import, a loosened setting) has its justification beside it.
@@ -69,7 +71,7 @@ What you do for steps 5 to 7:
 
 ## The five kinds of tests
 
-A feature gets one end-to-end test of each kind, which goes through the most important case. The integration tests cover all other cases of the same five kinds.
+A feature gets one end-to-end test of each kind, which goes through the most important case. The integration tests cover the other mistakes of the same five kinds.
 
 | Kind | What the test shows |
 | - | - |
