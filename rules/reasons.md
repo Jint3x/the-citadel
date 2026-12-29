@@ -1,6 +1,6 @@
 # Reasons for the rules in AGENTS.md
 
-A rule without a known reason can never be removed safely, so each has one here. The numbers continue the list of the project that this repository belongs to. Suggest removing a rule to the user; don't delete it yourself.
+A rule without a known reason can never be removed safely, so each has one here. The numbers continue the list of the project that this repository belongs to; its rules R1 to R9 don't concern the repository. Suggest removing a rule to the user; don't delete it yourself.
 
 ## [R10] One feature, one commit on main
 - Rule: R10, 29 December 2026, asked for by Jint3x.
@@ -46,3 +46,8 @@ A rule without a known reason can never be removed safely, so each has one here.
 - Rule: R18, 29 December 2026, asked for by Jint3x.
 - Why it exists: The first pipeline design arrived with about 15 tools at once, and the user stopped it. Each tool was then discussed and decided on its own. This file is what every new agent learns the decisions from, so it has to stay true. Version numbers were left out because they would be outdated after the first update.
 - When it can go: when the user hands these decisions over.
+
+## [R19] Build what was asked, on what was decided
+- Rule: R19, 29 December 2026, suggested by the project that this repository belongs to.
+- Why it exists: An agent once read a remark about the design as an order to build it, and wrote a whole server that the user hadn't asked for. Agents also tend to settle open questions in passing, and then code stands on a choice that nobody made. The user wants to take one step at a time and decide on each. An agent that knows only its clone can't see those conversations, so the repository itself has to say what is decided.
+- When it can go: when the architecture is built and its decisions show in the code.

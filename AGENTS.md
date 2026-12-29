@@ -2,9 +2,11 @@
 
 Read this before you change anything. It holds the tools, their settings and why they are set that way, the way a change travels to `main`, and the rules. The reason behind each numbered rule is in [rules/reasons.md](rules/reasons.md).
 
+What is being built, which decisions stand and where code belongs is in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 Run `sh tools/setup.sh` first in every clone. It replaces uv by the pinned version, turns on the Git hooks and creates the locked environment.
 
-The repository holds only a placeholder so far (`src/citadel/placeholder` and its tests), so that every check has something to run on. The first real feature replaces it.
+The repository holds only a placeholder so far (`src/citadel/placeholder` and its tests), so that every check has something to run on. The first real feature replaces it, and its test agent deletes the end-to-end tests of the placeholder.
 
 ## How a change reaches main
 
@@ -18,13 +20,24 @@ The repository holds only a placeholder so far (`src/citadel/placeholder` and it
 | 6. Pull request | GitHub Actions | All end-to-end tests, and a security review by another fresh Claude. |
 | 7. Merge | GitHub | Squashes the pull request into one commit on `main`, by itself, once both jobs have passed. |
 
+The agent that owns the job is usually the builder as well. It starts the test agent, which commits to the same branch, and later the checker. If you can't start other agents, hand the job to an agent that can, and never judge your own commit.
+
 Nobody approves anything, and there are no GitHub issues. A mistake on `main` is reverted through the same steps.
 
 What you do for steps 5 to 7:
 
 - Push. The gate runs its checks and then refuses, because the commit has no verdict yet. It prints a prompt for the checker. Start a fresh agent with exactly that prompt, in Claude Code the agent type `checker`, and push again when it has finished. Add nothing to the prompt, because the checker must not know your view.
-- Open a pull request whose title is the commit message you want on `main`, and turn on auto-merge with the squash method.
+- Open a pull request, and turn on auto-merge with the squash method. Its title becomes the title of the commit on `main`, and the messages of your commits become the text below. If the branch has only one commit, that commit's own title is used.
 - When a check, the checker or a job rejects the change, fix the cause and push again. The findings of the security review are annotations on its job. If you are sure that a finding is wrong, ask the user. Don't repeat a review until it happens to pass.
+
+## Commands
+
+| For | Command |
+| - | - |
+| Preparing the clone. It prints nothing if all is well. | `sh tools/setup.sh` |
+| The fixed checks | `uv run --locked prek run --all-files` |
+| The component tests | `uv run --locked pytest -n auto tests/component` |
+| The end-to-end tests of your task, before the push. GitHub runs all of them. | `uv run --locked pytest -n auto tests/end_to_end/test_yours.py` |
 
 ## Rules
 
@@ -34,9 +47,10 @@ What you do for steps 5 to 7:
 - **[R13]** Every silenced finding (`noqa`, a type-check ignore, a skipped test, an ignored import, a loosened setting) has its justification beside it.
 - **[R14]** Everything is pinned exactly: packages, tools, GitHub Actions (by full commit SHA) and container images. A version must be at least three days old, security updates included, and nothing is updated on its own. Don't use `exclude-newer-package`.
 - **[R15]** Never go around the push gate: no `--no-verify`, no commits through GitHub's API, no changed hook path, no verdict that the checker didn't write. When the secret scan finds something, stop and ask the user before anything is pushed. After three rejections of a branch by the checker, stop as well and ask the user.
-- **[R16]** This repository is public, and so is its history. No secrets, email addresses, personal details, claude.ai links, live endpoints or real grants, neither in files nor in commit messages, pull requests or test data. Commit with a `noreply` address.
+- **[R16]** This repository is public, and so is its history. No secrets, email addresses, personal details, claude.ai links, live endpoints or real grants, neither in files nor in commit messages, pull requests or test data. Leave out the session link that Claude Code adds to commits and pull requests by itself. Commit with a `noreply` address.
 - **[R17]** Respect the module boundaries, and don't import modules at runtime, for example through `importlib`.
 - **[R18]** The user decides on a new tool, a new check or a looser setting. When one changes, change its description here in the same pull request. Versions don't belong in this file; they are in `uv.lock`, `pyproject.toml` and the workflow.
+- **[R19]** Build only what the user has asked for, and respect the status of each point in [ARCHITECTURE.md](ARCHITECTURE.md): follow what is decided, and ask the user before you build on what is proposed or open.
 
 ## Tools
 
