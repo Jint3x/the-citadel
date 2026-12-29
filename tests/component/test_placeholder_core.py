@@ -6,7 +6,7 @@ from citadel.placeholder.core import reply
 
 
 def test_surrounding_spaces_are_dropped() -> None:
-    assert reply("  Ada ") == "Hello, Ada."
+    assert reply("  Ada ") == "Hi, Ada."
 
 
 @pytest.mark.parametrize("name", ["", "   "], ids=["empty", "blank"])

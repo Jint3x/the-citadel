@@ -6,4 +6,4 @@ def reply(name: str) -> str:
     if not name.strip():
         message = "a name is required"
         raise ValueError(message)
-    return f"Hello, {name.strip()}."
+    return f"Hi, {name.strip()}."
