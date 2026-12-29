@@ -60,7 +60,8 @@ This is what the first step has to do. The user has agreed to every point.
 | Decided | A key is 256 random bits. It is shown once, to whoever created it, and stored only as a hash. A lost key can be replaced; the old one stops working at once. |
 | Decided | Every action has its own permission and is refused without it. At first only the Overseer may do anything. The exception is `whoami`, which tells callers only about themselves. |
 | Decided | A role is a named set of permissions, and an agent can have several. Only the Overseer creates, changes, deletes, gives and takes roles. A change counts from the next request on. |
-| Decided | With the permission for it, an agent can create agents, list them, replace their keys, cut them off and pass on permissions. It does so only to its own descendants, and passes on only what it holds itself. If it loses a permission, everyone who got it from there loses it too. |
+| Decided | With the permission for it, an agent can create agents, list them and pass on single permissions. It does so only to its own descendants, and passes on only what it holds itself. If it loses a permission, everyone who got it from there loses it too. |
+| Decided | For now, only the Overseer replaces keys and cuts agents off. No agent gets a permission or a tool for it. |
 | Decided | Cutting an agent off is final, works from the next request on and includes all its descendants. |
 | Decided | Every accepted request and every change is an entry in a record whose entries are chained by their hashes. If the entry can't be written, nothing is carried out. Refused requests are counted, so that strangers can't fill the disk. A key never appears in the record. |
 | Decided | The Overseer can watch the record live. |
@@ -73,6 +74,8 @@ This is what the first step has to do. The user has agreed to every point.
 | Decided | An agent that the Citadel starts has its own key, its folder and its prompt from the beginning. It sets up nothing itself. |
 | Decided | The server has a tool that creates boxes at Hugging Face. |
 | Decided | Agents, devices and other endpoints can be found by each other, wherever they run, and can exchange messages. |
+| Decided | Later, when the server starts agents, an agent can stop those below it. |
+| Proposed | Stopping an agent ends its run and leaves it its key. |
 | Open | The hard limits of agents, which actions need the user's approval, and how the user gives it. |
 
 ### Files
