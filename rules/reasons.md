@@ -14,7 +14,7 @@ A rule without a known reason can never be removed safely, so each has one here.
 
 ## [R12] Which tests count
 - Rule: R12, 29 December 2026, asked for by Jint3x.
-- Why it exists: Unit tests written by agents often repeat the code they test and are changed whenever they fail, so they prove little. End-to-end tests show what the user gets, and component tests cover what those can't cause, such as crashes and injected faults. An end-to-end test that may be changed silently would lose its value. The user first wanted to check each such change personally, and then left it to the checker so that everything can merge by itself.
+- Why it exists: Unit tests written by agents often repeat the code they test and are changed whenever they fail, so they prove little. End-to-end tests show what the user gets, and component tests cover what those can't cause, such as crashes and injected faults. An end-to-end test that may be changed silently would lose its value. The user first wanted to check each such change personally, and then left it to the checker so that everything can merge by itself. A plan for the first feature suggested end-to-end tests to the test agent, and the user removed them: whoever gets a list tests the list, while an agent that has to work out what can go wrong finds more. In return, its tests have to be strict and complete.
 - When it can go: the part about unit tests when the user wants them back, the rest when tests are protected in another way.
 
 ## [R13] Justify what you silence

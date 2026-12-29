@@ -21,8 +21,8 @@ The repository holds only a placeholder so far (`src/citadel/placeholder` and it
 
 | Step | Who | What happens |
 | - | - | - |
-| 1. Task | the agent that owns the job | Writes down what the change must do, without anything private. This text goes into the commit message. |
-| 2. End-to-end tests | a separate test agent | Writes them in `tests/end_to_end` from the task alone, before any code exists. |
+| 1. Task | the agent that owns the job | Writes down what the change must do, without anything private and without suggesting any test. This text goes into the commit message. |
+| 2. End-to-end tests | a separate test agent | Works them out from the task alone, before any code exists, and writes them in `tests/end_to_end`. |
 | 3. Code | the builder | Writes the code and the component tests in `tests/component`. |
 | 4. Commit | Git hook | prek runs the fixed checks. |
 | 5. Push | the push gate | Fixed checks, component tests and the secret scan. Then the checker, a fresh agent without any history, judges the commit. A failure goes back to the builder. |
@@ -51,8 +51,8 @@ What you do for steps 5 to 7:
 ## Rules
 
 - **[R10]** One feature is one branch, one pull request and one commit on `main`. `main` changes in no other way.
-- **[R11]** The commit message says what the task was and gives the reasons that the checker needs. The test agent sees the task and not the code. The builder doesn't write or change end-to-end tests; if one contradicts the task, say so and hand it back to the test agent.
-- **[R12]** End-to-end and component tests are the proof that something works. Unit tests are not used for now. Whoever changes, deletes or skips an existing end-to-end test gives the reason in the commit message, and the checker judges it.
+- **[R11]** The commit message says what the task was and gives the reasons that the checker needs. The test agent sees the task and not the code, and nobody tells it what to test. The builder doesn't write or change end-to-end tests; if one contradicts the task, say so and hand it back to the test agent. If the checker finds that a test is missing, pass its finding to the test agent word for word. That is the only hint a test agent gets.
+- **[R12]** End-to-end and component tests are the proof that something works. The end-to-end tests are strict and cover everything the task describes: every function, and everything that can go wrong with it, such as wrong input, missing rights, misuse, repetition, simultaneous use and a restart. Unit tests are not used for now. Whoever changes, deletes or skips an existing end-to-end test gives the reason in the commit message, and the checker judges it.
 - **[R13]** Every silenced finding (`noqa`, a type-check ignore, a skipped test, an ignored import, a loosened setting) has its justification beside it.
 - **[R14]** Everything is pinned exactly: packages, tools, GitHub Actions (by full commit SHA) and container images. A version must be at least three days old, security updates included, and nothing is updated on its own. Don't use `exclude-newer-package`.
 - **[R15]** Never go around the push gate: no `--no-verify`, no commits through GitHub's API, no changed hook path, no verdict that the checker didn't write. When the secret scan finds something, stop and ask the user before anything is pushed. After three rejections of a branch by the checker, stop as well and ask the user.

@@ -15,15 +15,16 @@ Reject the change if any of these holds:
 2. It has a bug: name the input or situation and the wrong result.
 3. It opens a security hole, or weakens authentication, permissions or isolation.
 4. Behaviour that end-to-end tests can't cause (injected faults, crashes, time, old data) has no component test, or a component test would still pass if the behaviour it names were broken.
-5. An existing end-to-end test is changed, deleted or skipped without a commit message that gives a reason, or the reason doesn't convince you.
-6. A finding is silenced (`noqa`, a type-check ignore, a skipped or expected-to-fail test, an ignored import, a loosened setting) without a justification beside it that convinces you.
-7. Code imports a module at runtime, for example through importlib, because the module boundary check can't see that.
-8. A dependency, tool or GitHub Action isn't pinned exactly (Actions by full commit SHA), or a setting goes around the three-day wait.
-9. A secret, email address, personal detail, claude.ai link or live endpoint appears in the change or in a commit message. `noreply` addresses are fine.
-10. The change or one of its commits contains a file whose content you can't judge, for example a binary file that a later commit removes again.
-11. It builds on a point that `ARCHITECTURE.md` marks as proposed or open, contradicts a decided one, or changes the status of one, without a commit message that says what the user decided.
-12. The secret scan is told to ignore something without a commit message that says the user approved it.
-13. It contains its own version of something important for which a well-known library or an established standard exists, and the commit message doesn't convince you that the library would limit us too much, or that the functionality is small or very custom. For encryption, hashes, signatures and token formats no such reason counts, only the user's agreement. Name the existing solution in your finding.
+5. Behaviour of the program that the task describes, or a way in which it can go wrong as seen from outside, has no end-to-end test. Name what is missing.
+6. An existing end-to-end test is changed, deleted or skipped without a commit message that gives a reason, or the reason doesn't convince you.
+7. A finding is silenced (`noqa`, a type-check ignore, a skipped or expected-to-fail test, an ignored import, a loosened setting) without a justification beside it that convinces you.
+8. Code imports a module at runtime, for example through importlib, because the module boundary check can't see that.
+9. A dependency, tool or GitHub Action isn't pinned exactly (Actions by full commit SHA), or a setting goes around the three-day wait.
+10. A secret, email address, personal detail, claude.ai link or live endpoint appears in the change or in a commit message. `noreply` addresses are fine.
+11. The change or one of its commits contains a file whose content you can't judge, for example a binary file that a later commit removes again.
+12. It builds on a point that `ARCHITECTURE.md` marks as proposed or open, contradicts a decided one, or changes the status of one, without a commit message that says what the user decided.
+13. The secret scan is told to ignore something without a commit message that says the user approved it.
+14. It contains its own version of something important for which a well-known library or an established standard exists, and the commit message doesn't convince you that the library would limit us too much, or that the functionality is small or very custom. For encryption, hashes, signatures and token formats no such reason counts, only the user's agreement. Name the existing solution in your finding.
 
 Look twice as hard at changes to the pipeline (`.github`, `.githooks`, `tools`, `AGENTS.md`, `ARCHITECTURE.md`, `rules`, the tool settings), to authentication and to dependencies, because a mistake there disables protection for everything that follows.
 
