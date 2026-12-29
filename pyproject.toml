@@ -1,0 +1,43 @@
+[project]
+name = "citadel"
+version = "0.0.0"
+description = "The Citadel"
+requires-python = ">=3.14,<3.15"
+dependencies = []
+
+[project.scripts]
+citadel-placeholder = "citadel.placeholder.interface:main"
+
+[build-system]
+requires = ["uv_build==0.14.0"]
+build-backend = "uv_build"
+
+# Checking tools only. They never reach production, which installs with --no-dev.
+[dependency-groups]
+dev = [
+    "betterleaks-cli==2.0.3",
+    "import-linter==2.18",
+    "prek==0.6.2",
+    "pyrefly==1.5.3",
+    "pytest==9.2.0",
+    "pytest-timeout==2.4.0",
+    "pytest-xdist==3.9.0",
+    "ruff==0.17.8",
+]
+
+[tool.uv]
+required-version = "==0.14.0"
+exclude-newer = "3 days"
+
+[tool.pytest]
+strict = true
+testpaths = ["tests"]
+timeout = "60"
+
+[tool.importlinter]
+root_package = "citadel"
+
+[[tool.importlinter.contracts]]
+name = "The interface builds on the core, never the other way round"
+type = "layers"
+layers = ["citadel.placeholder.interface", "citadel.placeholder.core"]
