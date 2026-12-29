@@ -39,4 +39,6 @@ if ! docker info >/dev/null 2>&1; then
         sleep 0.5
     done
 fi
-docker compose --progress quiet up --detach --wait
+database() { docker compose --progress quiet up --detach --wait; }
+# Another clone may be starting it at the same moment. Then the second attempt finds it.
+database 2>/dev/null || { sleep 1; database; }

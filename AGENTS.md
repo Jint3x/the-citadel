@@ -6,7 +6,7 @@ What is being built, which decisions stand and where code belongs is in [ARCHITE
 
 Run `sh tools/setup.sh` first in every clone. It replaces uv by the pinned version, turns on the Git hooks, creates the locked environment and starts the database for the tests, and Docker before it if needed.
 
-The repository holds only a placeholder so far (`src/citadel/placeholder` and its tests), so that every check has something to run on. The first real feature replaces it and deletes its tests, and with them the folder `tests/component`, which nothing runs any more.
+The program in `src/citadel` is divided into modules, from top to bottom `cli`, `gateway`, `identity`, `audit_log` and `database`. Each imports only from those below it. [ARCHITECTURE.md](ARCHITECTURE.md#where-code-belongs) says what each contains; those that don't exist yet come with the features that need them.
 
 ## Use what is proven, never write our own
 

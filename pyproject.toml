@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.scripts]
-citadel-placeholder = "citadel.placeholder.interface:main"
+citadel = "citadel.cli:main"
 
 [build-system]
 requires = ["uv_build==0.14.0"]
@@ -46,6 +46,6 @@ timeout = "60"
 root_package = "citadel"
 
 [[tool.importlinter.contracts]]
-name = "The interface builds on the core, never the other way round"
+name = "A module imports only from the modules below it"
 type = "layers"
-layers = ["citadel.placeholder.interface", "citadel.placeholder.core"]
+layers = ["citadel.cli", "citadel.gateway", "citadel.database"]
