@@ -1,0 +1,74 @@
+# Runs on every pull request into main. Both jobs are required by the merge rule in
+# .github/rulesets/main.json, which knows them by their names.
+name: Pull request
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  end-to-end:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --locked pytest -n auto tests/end_to_end
+
+  security-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      # Failing, not skipping: GitHub counts a skipped required job as passed.
+      - name: Refuse pull requests from forks
+        if: github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo "::error::Claude doesn't review pull requests from forks, so they can't be merged."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # /security-review compares with origin/HEAD, which the checkout doesn't set.
+      - run: git remote set-head origin "$GITHUB_BASE_REF"
+      - id: review
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: /security-review
+          claude_args: >-
+            --model claude-opus-5-6
+            --json-schema '{"type":"object","properties":{"findings":{"type":"array","items":{"type":"object","properties":{"file":{"type":"string"},"line":{"type":"integer"},"description":{"type":"string"},"recommendation":{"type":"string"}},"required":["file","line","description","recommendation"],"additionalProperties":false}}},"required":["findings"],"additionalProperties":false}'
+      # A review that ends without a report fails here as well, because jq finds no list.
+      - name: Block on findings
+        env:
+          REPORT: ${{ steps.review.outputs.structured_output }}
+        run: |
+          jq --exit-status '.findings | type == "array"' <<<"$REPORT" >/dev/null || {
+            echo "::error::The review gave no report."
+            exit 1
+          }
+          jq --raw-output '
+            def line: gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A");
+            def property: line | gsub(":"; "%3A") | gsub(","; "%2C");
+            .findings[] | "::error file=\(.file | property),line=\(.line)::"
+              + ("\(.description) Fix: \(.recommendation)" | line)
+          ' <<<"$REPORT"
+          jq --exit-status '.findings == []' <<<"$REPORT" >/dev/null

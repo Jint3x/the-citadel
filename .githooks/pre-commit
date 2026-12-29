@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs the fixed checks on what is about to be committed.
+set -eu
+sh tools/setup.sh
+exec uv run --locked prek run

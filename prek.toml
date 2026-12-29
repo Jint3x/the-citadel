@@ -1,0 +1,45 @@
+# The fixed checks. Every tool comes from uv.lock; no hook is fetched from another repository.
+fail_fast = false
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "lockfile"
+name = "uv lock matches pyproject.toml"
+language = "system"
+entry = "uv lock --check"
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "ruff-check"
+name = "Ruff linter"
+language = "system"
+entry = "uv run --locked ruff check"
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "ruff-format"
+name = "Ruff formatter"
+language = "system"
+entry = "uv run --locked ruff format --check"
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "pyrefly"
+name = "Pyrefly type check"
+language = "system"
+entry = "uv run --locked pyrefly check"
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "import-linter"
+name = "Module boundaries"
+language = "system"
+entry = "uv run --locked lint-imports"
+pass_filenames = false
+always_run = true
