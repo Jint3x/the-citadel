@@ -1,0 +1,45 @@
+# PostgreSQL for tests and trials: only on this machine, and with its data in memory.
+#
+#     docker compose up --wait
+#     export CITADEL_DATABASE_MIGRATION=postgresql://migration@127.0.0.1:55432/citadel
+#     export CITADEL_DATABASE=postgresql://citadel@127.0.0.1:55432/citadel
+#
+# Tests make a database and roles of their own, as the superuser postgres.
+name: citadel
+
+services:
+  database:
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    command: ["postgres", "-c", "hba_file=/etc/postgresql/access.conf"]
+    environment:
+      # The image wants a password or this. The rules below are what counts.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    configs:
+      - source: access
+        target: /etc/postgresql/access.conf
+      - source: roles
+        target: /docker-entrypoint-initdb.d/roles.sql
+    healthcheck:
+      # Over TCP, because the image already answers on its socket while it is being set up.
+      test: ["CMD", "pg_isready", "--host", "127.0.0.1", "--username", "postgres"]
+      interval: 1s
+      retries: 60
+
+configs:
+  # These three need no password. One that is written here for everybody to read would protect
+  # nothing, and only throwaway data is behind them. The roles that tests make need theirs, as
+  # in production.
+  access:
+    content: |
+      local all all                        trust
+      host  all postgres,migration,citadel all trust
+      host  all all                        all scram-sha-256
+  roles:
+    content: |
+      CREATE ROLE migration LOGIN;
+      CREATE ROLE citadel LOGIN;
+      CREATE DATABASE citadel OWNER migration;

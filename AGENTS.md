@@ -4,7 +4,7 @@ Read this before you change anything. It holds the tools, their settings and why
 
 What is being built, which decisions stand and where code belongs is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-Run `sh tools/setup.sh` first in every clone. It replaces uv by the pinned version, turns on the Git hooks and creates the locked environment.
+Run `sh tools/setup.sh` first in every clone. It replaces uv by the pinned version, turns on the Git hooks, creates the locked environment and starts the database for the tests, and Docker before it if needed.
 
 The repository holds only a placeholder so far (`src/citadel/placeholder` and its tests), so that every check has something to run on. The first real feature replaces it and deletes its tests, and with them the folder `tests/component`, which nothing runs any more.
 
@@ -98,6 +98,7 @@ All Python tools are in the `dev` dependency group. Production installs with `uv
 | pytest | tests | `strict = true`, so that a mistyped marker or setting is an error and doesn't pass unnoticed. |
 | pytest-timeout | time limit | Every test has a limit, because a hanging test would block the pipeline. |
 | pytest-xdist | parallel tests | One process per CPU. |
+| Docker Compose | the database for tests and trials | `compose.yaml` starts the PostgreSQL that production will use, pinned by digest, on this machine only and with its data in memory. It names the addresses. One container is enough for every clone and every run, because each test makes a database of its own in it. |
 | prek | runs the fixed checks | `prek.toml` is the only list of them, used at the commit and in the push gate. It runs only tools from `uv.lock` and fetches no hooks from other repositories. |
 | Betterleaks | secret scan | Scans every commit of the push and its message, because a secret that was removed again stays in the history. It reads the history as plain text and not in its own mode for diffs, which skips files by their name, such as images and lock files. `--no-allow-signatures`, so that a comment in the code can't silence it. `--redact`, so that the secret doesn't end up in a log. Never use `--validate` or `--analyze`: they send the secret out. |
 | Dependabot | warnings about vulnerable packages | Alerts only. Its automatic updates would skip the three days. |
