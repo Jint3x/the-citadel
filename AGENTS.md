@@ -60,6 +60,7 @@ What you do for steps 5 to 7:
 - **[R17]** Respect the module boundaries, and don't import modules at runtime, for example through `importlib`. The one exception is Alembic, which loads the files that change the database's tables by itself. Those files import nothing from `citadel`.
 - **[R18]** The user decides on a new tool, a new check or a looser setting of the pipeline. When one changes, change its description here in the same pull request. Versions don't belong in this file; they are in `uv.lock`, `pyproject.toml` and the workflow. The libraries of the Citadel itself are not meant here: the agents choose them under R20.
 - **[R19]** Build only what the user has asked for, and respect the status of each point in [ARCHITECTURE.md](ARCHITECTURE.md): follow what is decided, and ask the user before you build on what is proposed or open.
+- **[R21]** A folder with specifics of its own has its own `AGENTS.md`. It says what is unusual there, how the folder is connected to other parts, and why things are the way they are. Read it before you work in that folder, because not every agent loads it by itself. Whoever changes the folder keeps it true in the same pull request. Beside it lies a `CLAUDE.md` with the single line `@AGENTS.md`, which is the file that Claude Code loads. A folder without specifics needs neither, and what this file already says isn't repeated there.
 
 ## Tools
 
