@@ -6,7 +6,7 @@ The Citadel is one flexible and secure system for a whole digital life. People a
 
 The **Overseer** is the one person who runs the Citadel, and its only administrator. That is the person these documents call the user.
 
-**Nothing of it is built yet.** The repository holds only the pipeline and a placeholder.
+**Built so far:** a server that refuses every request, because no key exists yet, and its database. It consists of the modules `cli`, `gateway` and `database`.
 
 ## How binding a point is
 
