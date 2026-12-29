@@ -21,9 +21,10 @@ Reject the change if any of these holds:
 8. A dependency, tool or GitHub Action isn't pinned exactly (Actions by full commit SHA), or a setting goes around the three-day wait.
 9. A secret, email address, personal detail, claude.ai link or live endpoint appears in the change or in a commit message. `noreply` addresses are fine.
 10. The change or one of its commits contains a file whose content you can't judge, for example a binary file that a later commit removes again.
-11. The secret scan is told to ignore something without a commit message that says the user approved it.
+11. It builds on a point that `ARCHITECTURE.md` marks as proposed or open, contradicts a decided one, or changes the status of one, without a commit message that says what the user decided.
+12. The secret scan is told to ignore something without a commit message that says the user approved it.
 
-Look twice as hard at changes to the pipeline (`.github`, `.githooks`, `tools`, `AGENTS.md`, `rules`, the tool settings), to authentication and to dependencies, because a mistake there disables protection for everything that follows.
+Look twice as hard at changes to the pipeline (`.github`, `.githooks`, `tools`, `AGENTS.md`, `ARCHITECTURE.md`, `rules`, the tool settings), to authentication and to dependencies, because a mistake there disables protection for everything that follows.
 
 Report as a finding only what must be fixed before the push, each with its file and line and the concrete consequence. Leave out style, taste and praise. Every finding stops the push.
 
